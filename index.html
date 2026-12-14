@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><title>Local SHA-256 Checker</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:44rem;margin:0 auto;padding:clamp(1rem,6vw,3rem)}h1{line-height:1.1;font-size:clamp(2rem,6vw,3rem)}section{border:1px solid GrayText;border-radius:1rem;padding:clamp(1rem,4vw,1.75rem)}label{display:block;font-weight:650;margin:1rem 0 .35rem}input,button{font:inherit}input{max-width:100%;box-sizing:border-box}#digest{display:block;width:100%;padding:.55rem;border:1px solid GrayText;border-radius:.4rem}button{margin-top:1rem;padding:.55rem 1rem;border:1px solid GrayText;border-radius:.4rem;font-weight:700}#result{overflow-wrap:anywhere;white-space:pre-wrap;margin-bottom:0}footer{margin-top:1.25rem}
+</style></head><body><main><h1>Local SHA-256 Checker</h1><p>Check whether a download matches the file fingerprint supplied by its publisher.</p><section aria-label="Verify file"><label for="file">Downloaded file</label><input id="file" type="file" aria-describedby="limit"><small id="limit"> Up to 64 MiB.</small><label for="digest">Expected SHA-256</label><input id="digest" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="64 hexadecimal characters"><button type="button" id="check">Check file</button><p id="result" role="status"></p></section><footer>No file or hash is uploaded. Get the expected SHA-256 from a source you trust.</footer></main>
+<script>
+const $=id=>document.getElementById(id);
+$('check').onclick=async()=>{
+ const result=$('result'),button=$('check'),file=$('file').files[0],expected=$('digest').value.trim().toLowerCase();
+ if(!file){result.textContent='Choose a file first.';return;}
+ if(!/^[a-f0-9]{64}$/.test(expected)){result.textContent='Paste the publisher’s 64-character SHA-256 hash.';return;}
+ if(file.size>64*1024*1024){result.textContent='This browser tool supports files up to 64 MiB.';return;}
+ if(!globalThis.crypto?.subtle){result.textContent='Open this page over HTTPS or localhost to use SHA-256.';return;}
+ const inputs=[$('file'),$('digest'),button];inputs.forEach(i=>i.disabled=true); result.textContent='Calculating SHA-256…';
+ try{
+  const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+  const actual=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+  result.textContent=(actual===expected?'Match. The file has the expected SHA-256.':'Mismatch. Check the source before using this copy.')+'\nSHA-256: '+actual;
+ }catch{result.textContent='Could not read or hash the file. Try selecting it again.';}
+ finally{inputs.forEach(i=>i.disabled=false);}
+};
+for(const id of ['file','digest'])$(id).oninput=()=>{if(!$('check').disabled)$('result').textContent='';};
+</script></body></html>
