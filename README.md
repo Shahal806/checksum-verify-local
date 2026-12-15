@@ -1,5 +1,7 @@
 # Local SHA-256 Checker
 
+**Live app:** https://shahal806.github.io/checksum-verify-local/ — runs in your browser, nothing is uploaded.
+
 Compare a downloaded file with the SHA-256 fingerprint the publisher provides. Open `index.html` in a modern browser, choose a file up to 64 MiB, paste the expected 64-character hash, and select **Check file**.
 
 For a quick test, choose an empty file. Its expected SHA-256 is `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`. Change the last digit to see the mismatch result.
